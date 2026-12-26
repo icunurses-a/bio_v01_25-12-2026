@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Biostatistics Exam Simulator - Saudi SLE Interface</title>
+<style>
+  :root {
+    --theme-dark: #4f7d22;
+    --theme-main: #76b82a;
+    --theme-light: #8cc63f;
+    --theme-soft: #eef6e3;
+    --header-dark: #343434;
+    --header-top: #4b4b4b;
+    --border-color: #c7c7c7;
+    --text-dark: #1f2937;
+    --text-muted: #555555;
+    --bg-page: #e9ecee;
+    --flagged-color: #f59e0b;
+    --wrong-bg: #fee2e2;
+    --wrong-border: #dc2626;
+    --correct-bg: #dcfce7;
+    --correct-border: #16a34a;
+    --mcq-font-size: 16.5px;
+  }
+
+  body.theme-blue {
+    --theme-dark: #1e40af;
+    --theme-main: #2563eb;
+    --theme-light: #3b82f6;
+    --theme-soft: #eff6ff;
+  }
+  body.theme-purple {
+    --theme-dark: #6b21a8;
+    --theme-main: #9333ea;
+    --theme-light: #a855f7;
+    --theme-soft: #faf5ff;
+  }
+  body.theme-slate {
+    --theme-dark: #334155;
+    --theme-main: #475569;
+    --theme-light: #64748b;
+    --theme-soft: #f1f5f9;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg-page);
+    color: var(--text-dark);
+    overflow: hidden;
+  }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    background: #fff;
+  }
+
+  /* Frozen Header */
+  .frozen-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    flex-shrink: 0;
+  }
+
+  .top-bar {
+    background: linear-gradient(180deg, var(--header-top) 0%, var(--header-dark) 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px;
+    min-height: 48px;
+    border-bottom: 1px solid #222;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .top-left {
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    line-height: 1.25;
+    min-width: 130px;
+  }
+  .top-left .q-info { font-weight: 700; font-size: 14px; }
+  .top-left .sec-info { font-size: 11.5px; color: #ddd; }
+
+  .top-center {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+  .timer-icon {
+    width: 22px;
+    height: 22px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+  .timer-text strong {
+    display: block;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 105px;
+  }
+  .progress-bar-bg {
+    width: 105px;
+    height: 9px;
+    background: #666;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid #222;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--theme-main), var(--theme-light));
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .progress-label { font-size: 10px; color: #e5e7eb; margin-top: 2px; }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .theme-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,0.12);
+    padding: 4px 7px;
+    border-radius: 14px;
+  }
+  .theme-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .theme-dot:hover { transform: scale(1.2); }
+
+  .btn-top {
+    background: #f8fafc;
+    color: #1e293b;
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: filter 0.15s;
+  }
+  .btn-top:hover { filter: brightness(0.94); }
+  .btn-top.primary {
+    background: var(--theme-main);
+    color: #fff;
+    border-color: var(--theme-dark);
+  }
+
+  .sub-bar {
+    background: linear-gradient(90deg, var(--theme-dark) 0%, var(--theme-main) 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Main Layout */
+  .main-area {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Hideable Section Review Sidebar */
+  .section-sidebar {
+    width: 210px;
+    background: #f8fafc;
+    border-right: 1px solid #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    overflow-y: auto;
+    flex-shrink: 0;
+    transition: width 0.2s ease, padding 0.2s ease;
+  }
+  .section-sidebar.hidden {
+    display: none;
+  }
+  .sidebar-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .sidebar-legend {
+    font-size: 11.5px;
+    color: #475569;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .sidebar-legend label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .sidebar-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .grid-item {
+    padding: 6px 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid #94a3b8;
+    border-radius: 3px;
+    background: #262626;
+    color: #fff;
+    cursor: pointer;
+    position: relative;
+    text-align: center;
+  }
+  .grid-item.attempted {
+    background: var(--theme-main);
+    border-color: var(--theme-dark);
+  }
+  .grid-item.current {
+    outline: 2px solid #0f172a;
+    outline-offset: 1px;
+  }
+  .grid-item.flagged::after {
+    content: "⚑";
+    position: absolute;
+    right: 1px;
+    top: -1px;
+    font-size: 8px;
+    color: #fde047;
+  }
+  .grid-item.review-correct { background: #16a34a; border-color: #15803d; }
+  .grid-item.review-wrong { background: #dc2626; border-color: #b91c1c; }
+
+  /* Centered Workspace */
+  .workspace {
+    flex: 1;
+    overflow-y: auto;
+    background: #f1f5f9;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .mcq-card {
+    width: 100%;
+    max-width: 880px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+    padding: 22px 26px;
+    margin: 0 auto;
+  }
+
+  .topic-badge {
+    display: inline-block;
+    background: var(--theme-soft);
+    color: var(--theme-dark);
+    border: 1px solid var(--theme-main);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .scenario-box {
+    background: #f8fafc;
+    border-left: 4px solid var(--theme-main);
+    border-top: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 12px 15px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #1e293b;
+    border-radius: 0 5px 5px 0;
+    overflow-x: auto;
+  }
+
+  .data-table {
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 13px;
+    min-width: 260px;
+    background: #fff;
+  }
+  .data-table th, .data-table td {
+    border: 1px solid #94a3b8;
+    padding: 6px 10px;
+    text-align: center;
+  }
+  .data-table th { background: #e2e8f0; color: #0f172a; font-weight: 700; }
+
+  .graphs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .graph-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 6px;
+    background: #fff;
+    text-align: center;
+  }
+  .graph-card svg { width: 100%; max-width: 220px; height: auto; }
+
+  .question-text {
+    font-size: var(--mcq-font-size, 16.5px);
+    font-weight: 600;
+    line-height: 1.55;
+    margin-bottom: 16px;
+    color: #0f172a;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-row {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .option-letter {
+    width: 26px;
+    font-weight: 700;
+    font-size: 14px;
+    color: #334155;
+    flex-shrink: 0;
+  }
+  .option-box {
+    flex: 1;
+    border: 1px solid #64748b;
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-size: calc(var(--mcq-font-size, 16.5px) - 1.5px);
+    background: #fff;
+    color: #0f172a;
+    line-height: 1.4;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .option-row:hover .option-box { background: var(--theme-soft); border-color: var(--theme-main); }
+  .option-row.selected .option-box {
+    background: var(--theme-main);
+    border-color: var(--theme-dark);
+    color: #fff;
+    font-weight: 600;
+  }
+  .option-row.eliminated .option-box {
+    text-decoration: line-through;
+    color: #94a3b8;
+    background: #f1f5f9;
+  }
+  .option-row.correct-ans .option-box {
+    background: var(--correct-bg) !important;
+    border: 2px solid var(--correct-border) !important;
+    color: #14532d !important;
+    font-weight: 700;
+  }
+  .option-row.wrong-ans .option-box {
+    background: var(--wrong-bg) !important;
+    border: 2px solid var(--wrong-border) !important;
+    color: #7f1d1d !important;
+  }
+
+  .feedback-banner {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 5px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback-banner.show { display: block; }
+  .feedback-banner.correct { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .feedback-banner.wrong { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .rationale-box {
+    margin-top: 6px;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.75);
+    border-left: 3px solid #2563eb;
+    border-radius: 0 4px 4px 0;
+    color: #1e3a8a;
+    font-weight: 500;
+  }
+
+  /* Consolidated Single-Line Toolbar directly under the answers */
+  .inline-toolbar {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tool-btn {
+    background: #f1f5f9;
+    color: #1e293b;
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .tool-btn:hover { background: #e2e8f0; }
+  .tool-btn.active {
+    background: #f59e0b;
+    border-color: #d97706;
+    color: #111;
+  }
+  .nav-btn {
+    background: linear-gradient(180deg, var(--theme-light) 0%, var(--theme-dark) 100%);
+    color: #fff;
+    border: 1px solid var(--theme-dark);
+    border-radius: 4px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    min-width: 76px;
+  }
+  .nav-btn:hover { filter: brightness(1.06); }
+  .nav-btn:disabled {
+    background: #94a3b8;
+    border-color: #64748b;
+    cursor: not-allowed;
+  }
+
+  /* Highlight Style */
+  mark.hl {
+    background: #fef08a;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  /* Copyright Footer */
+  .copyright-footer {
+    background: #1e293b;
+    color: #f1f5f9;
+    text-align: center;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    flex-shrink: 0;
+    border-top: 2px solid var(--theme-main);
+  }
+  .beating-heart {
+    display: inline-block;
+    color: #ef4444;
+    font-size: 22px;
+    vertical-align: middle;
+    margin: 0 5px;
+    animation: heartbeat 1.1s infinite ease-in-out;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.28); }
+    40% { transform: scale(1.05); }
+    60% { transform: scale(1.24); }
+  }
+
+  /* Modals */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal-box {
+    background: #fff;
+    border-radius: 8px;
+    max-width: 900px;
+    width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+  }
+  .modal-header {
+    background: #f8fafc;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-header h2 { font-size: 18px; color: #0f172a; }
+  .modal-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--theme-main);
+    background: #fff;
+    color: var(--theme-dark);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-body {
+    padding: 18px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  /* Topic Cards */
+  .topic-card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .topic-card {
+    border: 2px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 12px;
+    cursor: pointer;
+    background: #f8fafc;
+  }
+  .topic-card:hover { border-color: var(--theme-main); background: var(--theme-soft); }
+  .topic-card.selected { border-color: var(--theme-dark); background: var(--theme-soft); }
+  .topic-card h4 { font-size: 13.5px; color: #0f172a; margin-bottom: 4px; }
+  .topic-card span { font-size: 12px; color: #475569; font-weight: 600; }
+
+  /* Calculator */
+  .calc-popup {
+    position: fixed;
+    bottom: 60px;
+    left: 20px;
+    width: 240px;
+    background: #1e293b;
+    border: 2px solid var(--theme-main);
+    border-radius: 8px;
+    padding: 10px;
+    z-index: 950;
+    display: none;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  }
+  .calc-popup.open { display: block; }
+  .calc-screen {
+    width: 100%;
+    height: 36px;
+    background: #f8fafc;
+    color: #0f172a;
+    text-align: right;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: none;
+    margin-bottom: 8px;
+  }
+  .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .calc-keys button {
+    padding: 8px 0;
+    font-size: 14px;
+    font-weight: 700;
+    border: none;
+    border-radius: 4px;
+    background: #e2e8f0;
+    cursor: pointer;
+  }
+  .calc-keys button.op { background: var(--theme-main); color: #fff; }
+  .calc-keys button.clr { background: #dc2626; color: #fff; }
+
+  @media (max-width: 780px) {
+    .section-sidebar { position: fixed; top: 82px; bottom: 38px; left: 0; z-index: 60; box-shadow: 4px 0 16px rgba(0,0,0,0.2); }
+    .mcq-card { padding: 14px; }
+    .question-text { font-size: 15px; }
+    .option-box { font-size: 14px; padding: 9px 12px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Frozen Header -->
+  <header class="frozen-header">
+    <div class="top-bar">
+      <div class="top-left">
+        <div class="q-info" id="qCounter">Question: 1 of 140</div>
+        <div class="sec-info" id="secLabel">Section: All Topics</div>
+      </div>
+
+      <div class="top-center">
+        <div class="timer-box">
+          <div class="timer-icon">⏱</div>
+          <div class="timer-text">
+            <span>Time Remaining</span>
+            <strong id="timerDisplay">02:55:00</strong>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-label" id="progressLabel">Progress 0%</div>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div role="group" aria-label="Text size controls" style="display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,0.12);padding:2px 5px;border-radius:14px;">
+          <button type="button" class="btn-top" style="padding:2px 7px;font-size:11px;" aria-label="Decrease text size" onclick="changeTextSize(-1)">A−</button>
+          <button type="button" class="btn-top" style="padding:2px 7px;font-size:11px;" aria-label="Reset text size" onclick="changeTextSize(0)">A</button>
+          <button type="button" class="btn-top" style="padding:2px 7px;font-size:11px;" aria-label="Increase text size" onclick="changeTextSize(1)">A+</button>
+        </div>
+        <div class="theme-dots" title="Switch Theme Color">
+          <span class="theme-dot" style="background:#76b82a;" onclick="setTheme('green')" title="Classic Green"></span>
+          <span class="theme-dot" style="background:#2563eb;" onclick="setTheme('blue')" title="Ocean Blue"></span>
+          <span class="theme-dot" style="background:#9333ea;" onclick="setTheme('purple')" title="Royal Purple"></span>
+          <span class="theme-dot" style="background:#475569;" onclick="setTheme('slate')" title="Dark Slate"></span>
+        </div>
+        <button class="btn-top" type="button" onclick="openAllContentModal()">👁 Review All</button>
+        <button class="btn-top primary" type="button" onclick="openTopicModal()">Topics / Mode</button>
+        <button class="btn-top" type="button" onclick="toggleFullscreen()" id="fsBtn">⛶ Full Screen</button>
+        <button class="btn-top" type="button" onclick="finishExam()">Finish Section</button>
+      </div>
+    </div>
+    <div class="sub-bar">
+      <div>Test: Biostatistics Comprehensive Examination (Saudi SLE Interface)</div>
+      <div id="modeBadge">Mode: Exam Mode | Candidate: Student</div>
+    </div>
+  </header>
+
+  <!-- Main Area -->
+  <div class="main-area">
+    <!-- Hideable Section Review Sidebar -->
+    <aside class="section-sidebar" id="sidebarPanel" role="region" aria-label="Section Review Sidebar">
+      <div class="sidebar-title">
+        <span>Section Review</span>
+        <button type="button" class="tool-btn" style="padding:2px 7px;" onclick="toggleSidebar()" aria-label="Hide Section Review">✕</button>
+      </div>
+      <div class="sidebar-legend">
+        <label><input type="radio" name="sideFilter" value="all" checked onchange="renderSidebarGrid()"> All (<span id="sideAll">0</span>)</label>
+        <label><input type="radio" name="sideFilter" value="unattempted" onchange="renderSidebarGrid()"> Unattempted (<span id="sideUnatt">0</span>)</label>
+        <label><input type="radio" name="sideFilter" value="attempted" onchange="renderSidebarGrid()"> Attempted (<span id="sideAtt">0</span>)</label>
+        <label><input type="radio" name="sideFilter" value="flagged" onchange="renderSidebarGrid()"> Flagged (<span id="sideFlag">0</span>)</label>
+      </div>
+      <div class="sidebar-grid" id="sidebarGrid" role="grid" aria-label="Question Navigation Grid"></div>
+    </aside>
+
+    <!-- Centered MCQ Workspace -->
+    <main class="workspace" id="workspaceScroll">
+      <div class="mcq-card">
+        <div class="topic-badge" id="topicBadge">Lecture 1</div>
+        <div id="scenarioContainer"></div>
+        <div class="question-text" id="questionText">Loading...</div>
+        <div class="options-list" id="optionsList"></div>
+        <div class="feedback-banner" id="feedbackBanner" role="region" aria-label="Answer Rationale" aria-live="polite"></div>
+
+        <!-- Consolidated Single-Line Toolbar directly under the answers -->
+        <div class="inline-toolbar">
+          <div class="toolbar-group">
+            <button type="button" class="tool-btn" onclick="openTopicModal()" title="Settings">⚙ Settings</button>
+            <button type="button" class="tool-btn" onclick="toggleSidebar()" title="Toggle Section Review Grid">⊞ Grid</button>
+            <button type="button" class="tool-btn" onclick="openHelpModal()" title="Help">? Help</button>
+            <button type="button" class="tool-btn" onclick="openNoteModal()" title="Add Note">📝 Note</button>
+            <button type="button" class="tool-btn" id="flagBtn" onclick="toggleFlag()">⚑ Flag</button>
+            <button type="button" class="tool-btn" onclick="toggleCalculator()">🖩 Calc</button>
+            <button type="button" class="tool-btn" onclick="highlightSelection()">🖍 Highlight</button>
+            <button type="button" class="tool-btn" onclick="clearCurrentAnswer()">✕ Clear</button>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="nav-btn" id="backBtn" onclick="prevQuestion()">&lt; Back</button>
+            <button type="button" class="nav-btn" id="nextBtn" onclick="nextQuestion()">Next &gt;</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Copyright Footer -->
+  <footer class="copyright-footer">
+    © 2026 جميع الحقوق محفوظة • صنع بحب <span class="beating-heart" role="img" aria-label="heart">❤️</span> عامر الشريف
+  </footer>
+</div>
+
+<!-- Calculator Popup -->
+<div class="calc-popup" id="calcPopup">
+  <div style="display:flex; justify-content:space-between; color:#fff; font-size:12px; margin-bottom:6px;">
+    <span>Calculator</span>
+    <span style="cursor:pointer; font-weight:700;" onclick="toggleCalculator()">✕</span>
+  </div>
+  <input type="text" class="calc-screen" id="calcScreen" readonly value="0">
+  <div class="calc-keys">
+    <button class="clr" onclick="calcClear()">C</button>
+    <button onclick="calcInput('(')">(</button>
+    <button onclick="calcInput(')')">)</button>
+    <button class="op" onclick="calcInput('/')">÷</button>
+    <button onclick="calcInput('7')">7</button>
+    <button onclick="calcInput('8')">8</button>
+    <button onclick="calcInput('9')">9</button>
+    <button class="op" onclick="calcInput('*')">×</button>
+    <button onclick="calcInput('4')">4</button>
+    <button onclick="calcInput('5')">5</button>
+    <button onclick="calcInput('6')">6</button>
+    <button class="op" onclick="calcInput('-')">−</button>
+    <button onclick="calcInput('1')">1</button>
+    <button onclick="calcInput('2')">2</button>
+    <button onclick="calcInput('3')">3</button>
+    <button class="op" onclick="calcInput('+')">+</button>
+    <button onclick="calcInput('0')">0</button>
+    <button onclick="calcInput('.')">.</button>
+    <button onclick="calcSqrt()">√</button>
+    <button class="op" onclick="calcEval()">=</button>
+  </div>
+</div>
+
+<!-- Topic Selector Modal -->
+<div class="modal-overlay" id="topicModal" role="dialog" aria-modal="true" aria-label="Select Topic and Mode">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>Select Topic &amp; Test Mode</h2>
+      <button type="button" class="modal-close" onclick="closeModal('topicModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-bottom:10px; font-size:13.5px;">
+        <strong>Mode:</strong>
+        <label style="cursor:pointer;"><input type="radio" name="testMode" value="exam" checked> Exam Mode</label>
+        <label style="cursor:pointer;"><input type="radio" name="testMode" value="study"> Study Mode (Instant Feedback + Rationales)</label>
+        <label style="cursor:pointer;"><input type="checkbox" id="shuffleCheck"> Shuffle Questions</label>
+      </div>
+      <div class="topic-card-list" id="topicCardList"></div>
+      <div style="margin-top:16px; text-align:right;">
+        <button type="button" class="nav-btn" style="padding:9px 22px; font-size:14px;" onclick="startSelectedTopic()">Start Test</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Results Modal -->
+<div class="modal-overlay" id="resultsModal" role="dialog" aria-modal="true" aria-label="Exam Results Summary">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>Exam Results Summary</h2>
+      <button type="button" class="modal-close" onclick="closeModal('resultsModal')">×</button>
+    </div>
+    <div class="modal-body" id="resultsBody"></div>
+  </div>
+</div>
+
+<!-- Note Modal -->
+<div class="modal-overlay" id="noteModal" role="dialog" aria-modal="true" aria-label="Question Note">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-header">
+      <h2>Personal Note (Q<span id="noteQNum">1</span>)</h2>
+      <button type="button" class="modal-close" onclick="closeModal('noteModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <textarea id="noteTextarea" rows="5" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; font-size:14px;" placeholder="Write your study note for this question..."></textarea>
+      <div style="margin-top:10px; text-align:right;">
+        <button type="button" class="nav-btn" onclick="saveNote()">Save Note</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal-overlay" id="helpModal" role="dialog" aria-modal="true" aria-label="Help and Shortcuts">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-header">
+      <h2>Shortcuts &amp; Features</h2>
+      <button type="button" class="modal-close" onclick="closeModal('helpModal')">×</button>
+    </div>
+    <div class="modal-body" style="font-size:14px; line-height:1.75;">
+      <ul style="padding-left:20px;">
+        <li><strong>Full Screen:</strong> Click <em>Full Screen</em> or press <strong>F</strong>.</li>
+        <li><strong>Themes:</strong> Click the colored dots in the frozen header.</li>
+        <li><strong>Highlight:</strong> Select text in the question/scenario and click <em>🖍 Highlight</em>.</li>
+        <li><strong>Eliminate Option:</strong> Right-click any answer bar to strike through.</li>
+        <li><strong>Review All Content:</strong> Click <em>👁 Review All</em> to search and read all questions &amp; rationales.</li>
+        <li><strong>Keys:</strong> <strong>A / B / C / D</strong> to answer, <strong>← / →</strong> to navigate.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Review All Content & Rationales Modal -->
+<div class="modal-overlay" id="allContentModal" role="dialog" aria-modal="true" aria-label="Review All Content and Rationales">
+  <div class="modal-box" style="max-width:920px;">
+    <div class="modal-header">
+      <h2>Review All Content &amp; Rationales</h2>
+      <button type="button" class="modal-close" onclick="closeModal('allContentModal')">×</button>
+    </div>
+    <div style="padding:10px 18px; border-bottom:1px solid #e5e7eb; background:#fafafa; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <input type="text" id="allContentSearch" placeholder="Search questions, options, or rationales..." oninput="renderAllContentList()" style="flex:1; min-width:200px; padding:7px 12px; border:1px solid #cbd5e1; border-radius:4px; font-size:14px;">
+      <button type="button" class="tool-btn" onclick="setAllContentFilter('all')">All</button>
+      <button type="button" class="tool-btn" onclick="setAllContentFilter('wrong')">Wrong</button>
+      <button type="button" class="tool-btn" onclick="setAllContentFilter('flagged')">Flagged</button>
+    </div>
+    <div id="allContentBody" style="padding:16px 18px; overflow-y:auto; flex:1;"></div>
+  </div>
+</div>
+
+<script>
+const SVG_GRAPHS_5_8 = `
+<div class="graphs-grid">
+  <div class="graph-card"><div style="font-weight:700;font-size:12px;">Graph A</div><svg viewBox="0 0 220 140"><line x1="25" y1="15" x2="25" y2="120" stroke="#222" stroke-width="1.5"/><line x1="25" y1="120" x2="205" y2="120" stroke="#222" stroke-width="1.5"/><circle cx="38" cy="25" r="4" fill="#2c6f9b"/><circle cx="52" cy="48" r="4" fill="#2c6f9b"/><circle cx="67" cy="68" r="4" fill="#2c6f9b"/><circle cx="82" cy="88" r="4" fill="#2c6f9b"/><circle cx="97" cy="100" r="4" fill="#2c6f9b"/><circle cx="112" cy="105" r="4" fill="#2c6f9b"/><circle cx="127" cy="105" r="4" fill="#2c6f9b"/><circle cx="142" cy="96" r="4" fill="#2c6f9b"/><circle cx="157" cy="78" r="4" fill="#2c6f9b"/><circle cx="172" cy="54" r="4" fill="#2c6f9b"/><circle cx="187" cy="25" r="4" fill="#2c6f9b"/></svg></div>
+  <div class="graph-card"><div style="font-weight:700;font-size:12px;">Graph B</div><svg viewBox="0 0 220 140"><line x1="25" y1="15" x2="25" y2="120" stroke="#222" stroke-width="1.5"/><line x1="25" y1="120" x2="205" y2="120" stroke="#222" stroke-width="1.5"/><circle cx="38" cy="22" r="4" fill="#2c6f9b"/><circle cx="52" cy="34" r="4" fill="#2c6f9b"/><circle cx="67" cy="38" r="4" fill="#2c6f9b"/><circle cx="82" cy="52" r="4" fill="#2c6f9b"/><circle cx="97" cy="56" r="4" fill="#2c6f9b"/><circle cx="112" cy="66" r="4" fill="#2c6f9b"/><circle cx="127" cy="78" r="4" fill="#2c6f9b"/><circle cx="142" cy="83" r="4" fill="#2c6f9b"/><circle cx="157" cy="96" r="4" fill="#2c6f9b"/><circle cx="172" cy="100" r="4" fill="#2c6f9b"/><circle cx="187" cy="112" r="4" fill="#2c6f9b"/></svg></div>
+  <div class="graph-card"><div style="font-weight:700;font-size:12px;">Graph C</div><svg viewBox="0 0 220 140"><line x1="25" y1="15" x2="25" y2="120" stroke="#222" stroke-width="1.5"/><line x1="25" y1="120" x2="205" y2="120" stroke="#222" stroke-width="1.5"/><circle cx="38" cy="112" r="4" fill="#2c6f9b"/><circle cx="52" cy="102" r="4" fill="#2c6f9b"/><circle cx="67" cy="94" r="4" fill="#2c6f9b"/><circle cx="82" cy="82" r="4" fill="#2c6f9b"/><circle cx="97" cy="78" r="4" fill="#2c6f9b"/><circle cx="112" cy="66" r="4" fill="#2c6f9b"/><circle cx="127" cy="60" r="4" fill="#2c6f9b"/><circle cx="142" cy="48" r="4" fill="#2c6f9b"/><circle cx="157" cy="44" r="4" fill="#2c6f9b"/><circle cx="172" cy="30" r="4" fill="#2c6f9b"/><circle cx="187" cy="22" r="4" fill="#2c6f9b"/></svg></div>
+  <div class="graph-card"><div style="font-weight:700;font-size:12px;">Graph D</div><svg viewBox="0 0 220 140"><line x1="25" y1="15" x2="25" y2="120" stroke="#222" stroke-width="1.5"/><line x1="25" y1="120" x2="205" y2="120" stroke="#222" stroke-width="1.5"/><circle cx="38" cy="26" r="4" fill="#2c6f9b"/><circle cx="52" cy="94" r="4" fill="#2c6f9b"/><circle cx="67" cy="58" r="4" fill="#2c6f9b"/><circle cx="82" cy="108" r="4" fill="#2c6f9b"/><circle cx="97" cy="28" r="4" fill="#2c6f9b"/><circle cx="112" cy="72" r="4" fill="#2c6f9b"/><circle cx="127" cy="44" r="4" fill="#2c6f9b"/><circle cx="142" cy="98" r="4" fill="#2c6f9b"/><circle cx="157" cy="22" r="4" fill="#2c6f9b"/><circle cx="172" cy="74" r="4" fill="#2c6f9b"/><circle cx="187" cy="48" r="4" fill="#2c6f9b"/></svg></div>
+</div>`;
+
+const SVG_GRAPH_12 = `<div class="graph-card" style="max-width:320px;margin:8px 0;"><svg viewBox="0 0 280 155"><line x1="28" y1="12" x2="28" y2="132" stroke="#222" stroke-width="1.5"/><line x1="28" y1="132" x2="265" y2="132" stroke="#222" stroke-width="1.5"/><circle cx="42" cy="20" r="3.8" fill="#2c6f9b"/><circle cx="56" cy="36" r="3.8" fill="#2c6f9b"/><circle cx="72" cy="54" r="3.8" fill="#2c6f9b"/><circle cx="88" cy="70" r="3.8" fill="#2c6f9b"/><circle cx="104" cy="84" r="3.8" fill="#2c6f9b"/><circle cx="122" cy="96" r="3.8" fill="#2c6f9b"/><circle cx="140" cy="105" r="3.8" fill="#2c6f9b"/><circle cx="158" cy="112" r="3.8" fill="#2c6f9b"/><circle cx="176" cy="117" r="3.8" fill="#2c6f9b"/><circle cx="194" cy="120" r="3.8" fill="#2c6f9b"/><circle cx="212" cy="122" r="3.8" fill="#2c6f9b"/><circle cx="230" cy="124" r="3.8" fill="#2c6f9b"/><circle cx="248" cy="125" r="3.8" fill="#2c6f9b"/></svg></div>`;
+
+const ALL_QUESTIONS = [
+  // LECTURE 1 (10)
+  { topic:"Lecture 1: Introduction to Biostatistics and Level of Measurement", num:1, scenario:"", q:"The application of statistical methods to the collection, analysis, and interpretation of data in health sciences is known as:", options:["Epidemiology","Biostatistics","Data management","Clinical observation"], ans:1 },
+  { topic:"Lecture 1: Introduction to Biostatistics and Level of Measurement", num:2, scenario:"", q:"A nurse calculates the average blood pressure of 100 patients and then uses the findings to draw conclusions about the entire patient population. These two procedures represent, respectively:", options:["Inferential and descriptive biostatistics.","Descriptive biostatistics only.","Inferential biostatistics only.","Descriptive and inferential biostatistics."], ans:3 },
+  { topic:"Lecture 1: Introduction to Biostatistics and Level of Measurement", num:3, scenario:"<strong>Use the following scenario to answer questions 3–8:</strong> A researcher randomly selects 120 patients from a hospital population of 2,000 patients. The researcher collects information about smoking status, number of hospital admissions, body temperature in °C, and patient satisfaction (poor, fair, good, and excellent). Each patient is assessed once.", q:"In the above study, the sample consists of:", options:["The 120 selected patients.","All 2,000 patients.","The four measured variables.","All patients in the country."], ans:0 },
+  { topic:"Lecture 1: Introduction to Biostatistics and Level of Measurement", num:4, scenario:"<strong>Scenario (Q3–Q8):</strong> A researcher randomly selects 120 patients from a hospital population of 2,000 patients.", q:"The information recorded for each individual patient represents:", options:["A population.","A variable.","An observation.","A sample."], ans:2 },
+  { topic:"Lecture 1: Introduction to Biostatistics and Level of Measurement", num:5, scenario:"<strong>Scenario (Q3–Q8):</strong> A researcher randomly selects 120 patients from a hospital population of 2,000 patients.", q:"Smoking status (Yes/No) is classified as:", options:["Quantitative discrete data.","Qualitative nominal data.","Qualitative ordinal data.","Quantitative continuous data."], ans:1 },
+  { topic:"Lecture 1: Introduction to Biostatistics and Level of Measurement", num:6, scenario:"<strong>Scenario (Q3–Q8):</strong> A researcher randomly selects 120 patients from a hospital population of 2,000 patients.", q:"The number of hospital admissions is considered:", options:["Numerical continuous data with an interval level.","Categorical data with an ordinal level.","Numerical discrete data with an interval level.","Numerical discrete data with a ratio level."], ans:3 },
+  { topic:"Lecture 1: Introduction to Biostatistics and Level of Measurement", num:7, scenario:"<strong>Scenario (Q3–Q8):</strong> A researcher randomly selects 120 patients from a hospital population of 2,000 patients.", q:"The level of measurement of body temperature in degrees Celsius is:", options:["Interval.","Ratio.","Ordinal.","Nominal."], ans:0 },
+  { topic:"Lecture 1: Introduction to Biostatistics and Level of Measurement", num:8, scenario:"<strong>Scenario (Q3–Q8):</strong> A researcher randomly selects 120 patients from a hospital population of 2,000 patients.", q:"Which statement is correct regarding patient satisfaction levels?", options:["The categories have no meaningful order.","The differences between categories are equal.","The categories have a meaningful order, but the differences between them are not necessarily equal.","The variable has a true zero."], ans:2 },
+  { topic:"Lecture 1: Introduction to Biostatistics and Level of Measurement", num:9, scenario:"", q:"A researcher records patients' exact ages and then classifies them into age groups (20-29, 30-39, 40-49, and 50-59 years). The levels of measurement before and after classification are, respectively:", options:["Interval and nominal.","Ordinal and ratio.","Ratio and interval.","Ratio and ordinal."], ans:3 },
+  { topic:"Lecture 1: Introduction to Biostatistics and Level of Measurement", num:10, scenario:"", q:"Which of the following characteristics distinguishes ratio-level data from interval-level data?", options:["Having a meaningful order.","Having a true or absolute zero.","Having equal intervals between values.","Being numerical data."], ans:1 },
+
+  // LECTURE 2 (10)
+  { topic:"Lecture 2: Descriptive Statistics (Part 1)", num:1, scenario:"<strong>Use the following scenario to answer questions 1-4:</strong> A nurse records the length of hospitalization (in days) for six patients following surgery. The collected data are: <strong>4, 6, 6, 8, 10, 26</strong>", q:"The arithmetic mean of the given data is:", options:["8 days.","7 days.","10 days.","12 days."], ans:2 },
+  { topic:"Lecture 2: Descriptive Statistics (Part 1)", num:2, scenario:"<strong>Data (Q1–Q4):</strong> <strong>4, 6, 6, 8, 10, 26</strong>", q:"The median length of hospitalization is:", options:["6 days.","7 days.","8 days.","10 days."], ans:1 },
+  { topic:"Lecture 2: Descriptive Statistics (Part 1)", num:3, scenario:"<strong>Data (Q1–Q4):</strong> <strong>4, 6, 6, 8, 10, 26</strong>", q:"The mode of the given data is:", options:["4 days.","7 days.","10 days.","6 days."], ans:3 },
+  { topic:"Lecture 2: Descriptive Statistics (Part 1)", num:4, scenario:"<strong>Data (Q1–Q4):</strong> <strong>4, 6, 6, 8, 10, 26</strong>", q:"The range of hospitalization duration is:", options:["22 days.","26 days.","20 days.","18 days."], ans:0 },
+  { topic:"Lecture 2: Descriptive Statistics (Part 1)", num:5, scenario:"", q:"A researcher collects data on the waiting time of patients in an emergency department. Most patients wait for a short period, but a few patients wait for several hours. Which statement is most appropriate?", options:["The distribution is negatively skewed, and the mean is preferred.","The distribution is positively skewed, and the median and IQR are preferred.","The distribution is symmetrical, and the mode is preferred.","The distribution is positively skewed, and the mean and standard deviation are preferred."], ans:1 },
+  { topic:"Lecture 2: Descriptive Statistics (Part 1)", num:6, scenario:"", q:"In a study of patients' recovery times, the first quartile (Q1) is 12 days and the third quartile (Q3) is 22 days. What is the interquartile range (IQR)?", options:["34 days.","17 days.","12 days.","10 days."], ans:3 },
+  { topic:"Lecture 2: Descriptive Statistics (Part 1)", num:7, scenario:"", q:"The variance of the duration of surgical operations is 16 minutes². The standard deviation is:", options:["256 minutes.","8 minutes.","4 minutes.","16 minutes."], ans:2 },
+  { topic:"Lecture 2: Descriptive Statistics (Part 1)", num:8, scenario:"", q:"The systolic blood pressure of a group of patients is normally distributed, with a mean of 120 mmHg and a standard deviation of 10 mmHg. Approximately 95% of the observations lie between:", options:["100-140 mmHg.","110-130 mmHg.","90-150 mmHg.","115-125 mmHg."], ans:0 },
+  { topic:"Lecture 2: Descriptive Statistics (Part 1)", num:9, scenario:"<table class='data-table'><tr><th>Measure</th><th>Group A</th><th>Group B</th></tr><tr><td>Mean</td><td>110</td><td>110</td></tr><tr><td>Standard deviation</td><td>5</td><td>15</td></tr></table>", q:"Which of the following statements is correct?", options:["Group A has greater variability than Group B.","Both groups have the same variability because their means are equal.","The median and IQR are the preferred summary measures for both groups.","Group B has greater variability, and the mean and standard deviation are appropriate summary measures."], ans:3 },
+  { topic:"Lecture 2: Descriptive Statistics (Part 1)", num:10, scenario:"<table class='data-table'><tr><th>Blood group</th><th>Frequency</th></tr><tr><td>A</td><td>15</td></tr><tr><td>B</td><td>10</td></tr><tr><td>AB</td><td>5</td></tr><tr><td>O</td><td>30</td></tr><tr><td><strong>Total</strong></td><td><strong>60</strong></td></tr></table>", q:"What is the mode and its corresponding percentage?", options:["Blood group A, 25%.","Blood group O, 50%.","Blood group B, 16.7%.","Blood group AB, 8.3%."], ans:1 },
+
+  // LECTURE 5 (20)
+  { topic:"Lecture 5: Hypothesis Testing", num:1, scenario:"<strong>Scenario (Q1–Q4):</strong> A nursing researcher conducts a study to determine whether a new wound-care protocol reduces the proportion of patients developing wound infections below the previous proportion of 0.12. The study reports a p-value of 0.032 at a significance level of α = 0.05.", q:"Which of the following represents the alternative hypothesis (Ha)?", options:["p = 0.12","p < 0.12","p > 0.12","p ≠ 0.12"], ans:1 },
+  { topic:"Lecture 5: Hypothesis Testing", num:2, scenario:"<strong>Scenario (Q1–Q4):</strong> Infection proportion below 0.12. p = 0.032, α = 0.05.", q:"Which statement best represents the null hypothesis (H0)?", options:["The new protocol reduces the infection proportion.","The infection proportion is different from 0.12.","The new protocol does not reduce the infection proportion below 0.12.","The new protocol significantly improves wound healing."], ans:2 },
+  { topic:"Lecture 5: Hypothesis Testing", num:3, scenario:"<strong>Scenario (Q1–Q4):</strong> Infection proportion below 0.12.", q:"Which type of hypothesis test is appropriate for this study?", options:["Left-tailed test.","Right-tailed test.","Two-tailed test.","A test without a specified hypothesis."], ans:0 },
+  { topic:"Lecture 5: Hypothesis Testing", num:4, scenario:"<strong>Scenario (Q1–Q4):</strong> p = 0.032, α = 0.05.", q:"Based on the reported p-value, which conclusion is most appropriate?", options:["Accept H0 because the result is not statistically significant.","Fail to reject H0 because the sample size is unknown.","Reject H0 and conclude that the protocol increases the infection proportion.","Reject H0 because there is sufficient evidence that the protocol reduces the infection proportion."], ans:3 },
+  { topic:"Lecture 5: Hypothesis Testing", num:5, scenario:"<strong>Scenario (Q5–Q6):</strong> A researcher wants to investigate whether a new educational program changes the mean knowledge score of nursing students from the previous mean score of 75. The study reports p = 0.08 at α = 0.05.", q:"Which alternative hypothesis is appropriate for this study?", options:["μ = 75","μ > 75","μ ≠ 75","μ < 75"], ans:2 },
+  { topic:"Lecture 5: Hypothesis Testing", num:6, scenario:"<strong>Scenario (Q5–Q6):</strong> p = 0.08, α = 0.05.", q:"What is the appropriate interpretation of the study result?", options:["Reject H0 because the program significantly changes knowledge scores.","Fail to reject H0 because there is insufficient evidence that the program changes knowledge scores.","Accept H0 and conclude that the program has no effect.","Reject H0 because p is greater than α."], ans:1 },
+  { topic:"Lecture 5: Hypothesis Testing", num:7, scenario:"", q:"A researcher obtains a p-value of 0.032 using a predetermined significance level of α = 0.01. What is the correct decision?", options:["Reject H0 because p is less than 0.05.","Accept H0 because the alternative hypothesis is false.","Reject H0 because every p-value below 0.10 is significant.","Fail to reject H0 because p is greater than α."], ans:3 },
+  { topic:"Lecture 5: Hypothesis Testing", num:8, scenario:"", q:"What is the first step in the hypothesis-testing process?", options:["State the null and alternative hypotheses.","Calculate the p-value.","Select the appropriate statistical test.","Interpret the results."], ans:0 },
+  { topic:"Lecture 5: Hypothesis Testing", num:9, scenario:"", q:"A significance level of α = 0.05 means that the researcher accepts:", options:["A 5% probability of failing to reject a false null hypothesis.","A 5% risk of rejecting a true null hypothesis.","A 95% probability that the alternative hypothesis is true.","A 5% probability that the null hypothesis is true."], ans:1 },
+  { topic:"Lecture 5: Hypothesis Testing", num:10, scenario:"", q:"Which of the following best describes the p-value?", options:["The probability that the null hypothesis is true.","The probability that the alternative hypothesis is true.","The probability of making a Type II error.","The probability of obtaining a result as extreme as or more extreme than the observed result, assuming H0 is true."], ans:3 },
+  { topic:"Lecture 5: Hypothesis Testing", num:11, scenario:"", q:"If the p-value is exactly 0.05 and the significance level is α = 0.05, the correct decision according to the lecture is to:", options:["Accept H0.","Fail to reject H0.","Reject H0.","Increase the significance level before making a decision."], ans:2 },
+  { topic:"Lecture 5: Hypothesis Testing", num:12, scenario:"", q:"The researcher concludes that the new dressing reduces pressure injuries, although in reality it does not. Which type of error has occurred?", options:["Type I error.","Type II error.","Sampling error.","Measurement error."], ans:0 },
+  { topic:"Lecture 5: Hypothesis Testing", num:13, scenario:"", q:"The researcher fails to detect a reduction in pressure injuries, although the new dressing truly reduces their incidence. Which type of error has occurred?", options:["Type I error.","Type II error.","Correct decision.","Increased statistical power."], ans:1 },
+  { topic:"Lecture 5: Hypothesis Testing", num:14, scenario:"", q:"If the probability of making a Type II error (β) is 0.20, what is the statistical power of the test?", options:["20%.","95%.","80%.","5%."], ans:2 },
+  { topic:"Lecture 5: Hypothesis Testing", num:15, scenario:"", q:"A study with low statistical power is more likely to:", options:["Detect every true effect.","Reject all null hypotheses.","Eliminate Type II errors.","Fail to detect a real effect."], ans:3 },
+  { topic:"Lecture 5: Hypothesis Testing", num:16, scenario:"", q:"Which of the following best describes effect size?", options:["The magnitude of a difference or relationship between variables.","The probability of rejecting a true null hypothesis.","The total number of participants in a study.","The significance level selected by the researcher."], ans:0 },
+  { topic:"Lecture 5: Hypothesis Testing", num:17, scenario:"", q:"A nursing researcher wants to increase the statistical power of a study investigating a small improvement in patients' pain scores. Which action is most appropriate?", options:["Decrease the sample size.","Increase measurement error.","Increase the sample size.","Use less reliable measurement instruments."], ans:2 },
+  { topic:"Lecture 5: Hypothesis Testing", num:18, scenario:"", q:"Under which of the following conditions does the required sample size increase?", options:["Lower confidence level and larger margin of error.","Higher confidence level and smaller margin of error.","Lower desired power and less variability.","Larger margin of error and lower desired power."], ans:1 },
+  { topic:"Lecture 5: Hypothesis Testing", num:19, scenario:"", q:"A sample size calculation shows that a researcher requires 246.21 participants. What is the minimum number of participants that should be included?", options:["246 participants.","245 participants.","250 participants.","247 participants."], ans:3 },
+  { topic:"Lecture 5: Hypothesis Testing", num:20, scenario:"", q:"A study comparing two nursing interventions reports p = 0.001 at α = 0.05, but the observed difference in patients' pain scores is very small. Which statement is correct?", options:["The result is statistically significant, but it may not be clinically important.","The result is not statistically significant because the effect size is small.","The result proves that the intervention is clinically important.","The null hypothesis must be accepted because the difference is small."], ans:0 },
+
+  // LECTURE 6 (20)
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:1, scenario:"", q:"Which of the following best describes data management?", options:["Performing statistical tests without checking the collected data.","Collecting information from participants only.","Keeping data organized, accurate, secure, documented, and ready for analysis.","Changing unusual values to improve statistical results."], ans:2 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:2, scenario:"", q:"A researcher wants to identify the meaning of the numerical codes used for gender, the measurement level of variables, and the missing-value rules. Which file should the researcher use?", options:["Raw dataset.","Codebook.","Statistical output file.","Clean dataset only."], ans:1 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:3, scenario:"", q:"In a properly organized dataset, the rows, columns, and cells represent, respectively:", options:["Participants, variables, and individual values.","Variables, participants, and individual values.","Individual values, variables, and participants.","Participants, individual values, and variables."], ans:0 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:4, scenario:"", q:"Which of the following statements about data files is correct?", options:["The raw file should be overwritten after cleaning.","The clean file should contain all original errors.","The working file should never be modified.","The raw file should remain unchanged, while corrections are made in a working copy."], ans:3 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:5, scenario:"", q:"Which of the following is the most appropriate variable name for systolic blood pressure?", options:["bp_systolic","Systolic Blood Pressure","1bloodpressure","bp-systolic?"], ans:0 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:6, scenario:"<table class='data-table'><tr><th>Variable</th><th>Codes and labels</th></tr><tr><td>Ward</td><td>1=Medical, 2=Surgical, 3=Maternity</td></tr><tr><td>Vaccinated</td><td>0=No, 1=Yes</td></tr><tr><td>Pain severity</td><td>0=None, 1=Mild, 2=Moderate, 3=Severe</td></tr></table>", q:"What are the variable type and measurement level of the coded ward variable?", options:["String and ordinal.","Numeric and ratio.","Numeric and nominal.","Numeric and interval."], ans:2 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:7, scenario:"", q:"If a participant does not answer the vaccination question, what is the most appropriate action?", options:["Enter 0 because the participant did not answer.","Enter 1 because the participant may be vaccinated.","Enter 2 without defining its meaning.","Leave the value blank or use a properly defined missing-value code."], ans:3 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:8, scenario:"", q:"Which statement is correct regarding the pain severity variable?", options:["The variable is nominal because it contains categories.","The variable is ordinal because the categories have a meaningful order, but the intervals are not necessarily equal.","Severe pain is exactly three times greater than mild pain.","The variable is continuous because numerical codes are used."], ans:1 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:9, scenario:"", q:"A questionnaire asks participants to select all sources they use for health information: doctor, family, social media, and official websites. What is the appropriate coding method?", options:["Enter all selected options in one cell.","Create one variable and assign only one source to each participant.","Create a separate column for each source, using 0=Not selected and 1=Selected.","Assign the same code to every selected source without separating them."], ans:2 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:10, scenario:"", q:"Which of the following is the recommended format for recording dates consistently in a dataset?", options:["YYYY-MM-DD","Last Monday","Different date formats for different participants.","Patient age instead of the actual date."], ans:0 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:11, scenario:"", q:"A nursing researcher is preparing an analysis file containing patient information. Which action best protects patient confidentiality?", options:["Include patients' names and national identification numbers.","Use unique study IDs and keep the linkage key in a separate secure location.","Use patients' telephone numbers as identification codes.","Share the identity file with all students."], ans:1 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:12, scenario:"", q:"A researcher wants to prevent entering pain scores greater than 10 when collecting data in Excel. Which feature should be used?", options:["Freeze Panes.","Conditional Formatting only.","Sort and Filter.","Data Validation."], ans:3 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:13, scenario:"", q:"Which statement correctly distinguishes Data View from Variable View in SPSS?", options:["Data View displays actual participant values, while Variable View defines variable properties.","Data View defines variable properties, while Variable View displays participant values.","Both views are used only to display statistical results.","Variable View is used only to identify duplicate participants."], ans:0 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:14, scenario:"", q:"After importing an Excel file into SPSS, a researcher finds that the value 99 represents unanswered questions. What should the researcher do before analysis?", options:["Include 99 as an actual observed value.","Replace all 99 values with zero.","Define 99 as a user-defined missing value in Variable View.","Delete all variables containing 99."], ans:2 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:15, scenario:"<table class='data-table'><tr><th>Patient ID</th><th>Age</th><th>Pain score</th><th>Vaccinated</th></tr><tr><td>P001</td><td>25</td><td>4</td><td>1</td></tr><tr><td>P002</td><td>30</td><td>6</td><td>0</td></tr><tr><td>P002</td><td>30</td><td>6</td><td>0</td></tr><tr><td>P003</td><td>45</td><td>13</td><td>2</td></tr></table>", q:"What is the most appropriate action regarding the repeated patient ID P002?", options:["Immediately delete both records.","Check the original source and study design before removing a confirmed duplicate.","Assign a new ID to the second record without verification.","Calculate the average of the two records."], ans:1 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:16, scenario:"", q:"The pain score of 13 and vaccination code of 2 for patient P003 are examples of:", options:["Logical consistency errors only.","Confirmed duplicate entries.","Valid extreme observations.","Values outside the permitted range."], ans:3 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:17, scenario:"", q:"During data cleaning, the researcher discovers that patient P001 has a discharge date earlier than the admission date. Which type of check identifies this problem?", options:["Duplicate check.","Measurement-level check.","Logical consistency check.","Frequency check."], ans:2 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:18, scenario:"", q:"During data cleaning, a researcher identifies a BMI value of 72, which is unusually high but potentially clinically possible. What is the most appropriate action?", options:["Verify the original source and retain the value if it is confirmed to be correct.","Automatically delete the value because it is an outlier.","Replace the value with the mean BMI.","Change the value to 27 without verification."], ans:0 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:19, scenario:"", q:"A researcher identifies an impossible age value of 180 years, but the original source is unavailable. What should the researcher do?", options:["Replace the value with 18 years.","Replace the value with the average age.","Keep the value as correct because it has already been entered.","Flag it or set it as missing according to the study protocol and document the decision."], ans:3 },
+  { topic:"Lecture 6: Data Management in Software (Practical)", num:20, scenario:"", q:"A negatively worded questionnaire item uses a five-point Likert scale. The participant's original score is 2. If the item requires reverse scoring, what should the researcher do?", options:["Keep the score as 2.","Reverse the score to 4 before calculating the total score.","Reverse the score to 5 after calculating the total score.","Replace the score with 3."], ans:1 },
+
+  // LECTURE 7 (20)
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:1, scenario:"", q:"Which of the following dependent variables is most appropriate for analysis using a t-test?", options:["Infection status (Yes/No).","Blood group (A, B, AB, O).","Hospital admission status (Admitted/Not admitted).","Systolic blood pressure measured in mmHg."], ans:3 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:2, scenario:"", q:"A nurse researcher investigates the effect of two different teaching methods on nursing students' knowledge scores. What is the independent variable in this study?", options:["The knowledge scores.","The teaching methods.","The number of correct answers.","The mean knowledge score."], ans:1 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:3, scenario:"", q:"Which of the following is an important normality assumption for the paired-samples t-test?", options:["The dependent variable must be nominal.","Both measurements must come from unrelated participants.","The differences between paired measurements should be approximately normally distributed.","The means before and after the intervention must be equal."], ans:2 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:4, scenario:"One-Sample Test (Target=80, N=25, Mean=82.00, SD=5.50, t=1.82, df=24, p=0.082, 95% CI: -0.27 to 4.27).", q:"Which statistical test is most appropriate for this study?", options:["One-sample t-test.","Paired-samples t-test.","Independent-samples t-test.","Chi-square test."], ans:0 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:5, scenario:"", q:"Which of the following represents the null hypothesis (H0)?", options:["μ ≠ 80","μ > 80","μ < 80","μ = 80"], ans:3 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:6, scenario:"", q:"Which of the following correctly reports the test statistic and degrees of freedom?", options:["t(25) = 5.50","t(24) = 1.82","t(24) = 0.082","t(25) = 2.00"], ans:1 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:7, scenario:"", q:"Based on the SPSS output, what is the correct decision at α = 0.05?", options:["Reject H0 because the sample mean is higher than 80.","Reject H0 because the test statistic is positive.","Fail to reject H0 because p > 0.05.","Accept H0 and conclude that the population mean is exactly 80."], ans:2 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:8, scenario:"", q:"Which statement is correct regarding the 95% confidence interval for the mean difference?", options:["It includes zero, which is consistent with a statistically non-significant result.","It excludes zero, indicating a statistically significant difference.","It proves that the hospital target has been exceeded.","It represents the range of all individual satisfaction scores."], ans:0 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:9, scenario:"Paired Samples (N=16, Before M=8.00, After M=6.50, Diff=1.50, t=3.00, df=15, p=0.009).", q:"Which statistical test is most appropriate for this study?", options:["Independent-samples t-test.","Paired-samples t-test.","One-sample t-test.","Chi-square test."], ans:1 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:10, scenario:"", q:"What is the dependent variable in this study?", options:["The relaxation intervention.","The number of participants.","The anxiety score.","The measurement time only."], ans:2 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:11, scenario:"", q:"What is the mean difference between the anxiety scores before and after the intervention?", options:["0.30","2.10","3.00","1.50"], ans:3 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:12, scenario:"", q:"What is the appropriate decision regarding H0 at α = 0.05?", options:["Reject H0 because p = 0.009 is less than 0.05.","Fail to reject H0 because the sample size is small.","Accept H0 because both measurements are related.","Fail to reject H0 because the mean difference is positive."], ans:0 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:13, scenario:"", q:"Which of the following is the most appropriate interpretation?", options:["Anxiety scores increased significantly after the intervention.","Anxiety scores were significantly lower after the intervention.","There was no statistically significant difference in anxiety scores.","The intervention proved that every patient's anxiety decreased."], ans:1 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:14, scenario:"Simulation (N=15, M=85) vs Traditional (N=35, M=80). Levene's p=0.020. Equal var assumed: p=0.022. Not assumed: p=0.083.", q:"Which statistical test is most appropriate for comparing the two group means?", options:["Paired-samples t-test.","One-sample t-test.","Independent-samples t-test.","Pearson correlation test."], ans:2 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:15, scenario:"", q:"Which statement represents the null hypothesis (H0)?", options:["The simulation group has a higher mean score.","The traditional lecture group has a higher mean score.","There is a difference between the two population means.","There is no difference between the two population means."], ans:3 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:16, scenario:"", q:"Based on Levene's test result, which row should the researcher use?", options:["Equal variances assumed because p < 0.05.","Equal variances not assumed because p < 0.05.","Equal variances assumed because both outcomes are quantitative.","Either row because Levene's test is not important."], ans:1 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:17, scenario:"", q:"What is the correct p-value for testing the difference between the group means?", options:["0.083","0.022","0.020","0.050"], ans:0 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:18, scenario:"", q:"What is the most appropriate conclusion at α = 0.05?", options:["The simulation group has a significantly higher mean score.","The traditional lecture group has a significantly higher mean score.","There is insufficient evidence of a statistically significant difference between the group means.","Levene's test proves that the mean scores are significantly different."], ans:2 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:19, scenario:"", q:"A researcher matches patients into pairs according to age and disease severity. One patient in each pair receives treatment A, while the other receives treatment B. Which test is appropriate?", options:["Paired-samples t-test.","Independent-samples t-test.","One-sample t-test.","Chi-square test."], ans:0 },
+  { topic:"Lecture 7: Statistical Analysis for Comparing Means (Part 1) – t-Tests", num:20, scenario:"", q:"An independent-samples t-test produces a Levene's test p-value of 0.620. Which statement is correct?", options:["The group variances are significantly different.","The researcher must reject the null hypothesis about the group means.","The researcher should use the equal variances not assumed row.","The researcher should use the equal variances assumed row."], ans:3 },
+
+  // LECTURE 8 (20)
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:1, scenario:"", q:"Analysis of Variance (ANOVA) is primarily used to:", options:["Compare percentages between categorical variables.","Compare the means of three or more groups.","Measure the strength of a relationship between two continuous variables.","Compare the frequencies of two nominal variables."], ans:1 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:2, scenario:"", q:"Which of the following represents the two sources of variation measured in ANOVA?", options:["Variation between dependent and independent variables.","Variation between nominal and ordinal variables.","Variation before and after data collection.","Variation between groups and variation within groups."], ans:3 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:3, scenario:"", q:"The ANOVA F-statistic is defined as the ratio of:", options:["Mean square between groups to mean square within groups.","Mean square within groups to mean square between groups.","Standard deviation to sample size.","Total variance to the population mean."], ans:0 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:4, scenario:"", q:"A researcher obtains a large F-statistic from an ANOVA test. Which statement is correct?", options:["All group means are significantly different.","The null hypothesis must be rejected regardless of the p-value.","The between-group variation is large relative to the within-group variation, but the p-value must be checked.","The within-group variation is greater than the between-group variation."], ans:2 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:5, scenario:"Three independent groups of 8 students each (Lecture, Video, Simulation).", q:"What are the independent and dependent variables, respectively?", options:["Knowledge score and teaching method.","Teaching method and knowledge score.","Number of students and teaching method.","Standard deviation and knowledge score."], ans:1 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:6, scenario:"", q:"Which statistical test is most appropriate for comparing the three group means?", options:["One-way ANOVA.","Two-way ANOVA.","Paired-samples t-test.","Independent-samples t-test."], ans:0 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:7, scenario:"", q:"Which of the following represents the null hypothesis (H0)?", options:["μ1 ≠ μ2 ≠ μ3","At least one population mean is different.","The simulation group has the highest population mean.","μ1 = μ2 = μ3"], ans:3 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:8, scenario:"", q:"Which statement best represents the alternative hypothesis (Ha)?", options:["All population means are equal.","Every population mean differs significantly from all the others.","At least one population mean differs from another.","The within-group variance is zero."], ans:2 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:9, scenario:"", q:"Which of the following lists the three main assumptions of ordinary one-way ANOVA?", options:["Independent observations, approximate normality of residuals, and homogeneity of variances.","Dependent observations, unequal variances, and categorical outcomes.","Independent observations, strongly skewed distributions, and unequal variances.","Equal group means, nominal outcomes, and repeated measurements."], ans:0 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:10, scenario:"Levene's test p = 0.636.", q:"What can be concluded from Levene's test result?", options:["The group means are significantly different.","The group variances are significantly different.","Welch ANOVA must be used because p > 0.05.","There is no statistically significant difference between the group variances."], ans:3 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:11, scenario:"Shapiro-Wilk p: Lecture=0.932, Video=0.933, Simulation=0.900.", q:"Which interpretation is most appropriate regarding the normality assumption?", options:["All groups significantly violate the normality assumption.","There is no significant evidence of non-normality, and approximate normality appears reasonable.","Only the simulation group is approximately normally distributed.","A nonparametric test must be used because all p-values exceed 0.05."], ans:1 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:12, scenario:"ANOVA: Between df=2, MS=232.17; Within df=21, MS=9.31; F=24.94, Sig=<0.001.", q:"Which of the following correctly reports the ANOVA result?", options:["F(21,2)=9.31, p=0.636","F(2,23)=232.17, p>0.05","F(2,21)=24.94, p<0.001","F(23,21)=464.33, p=0.05"], ans:2 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:13, scenario:"", q:"Based on the ANOVA output at α = 0.05, which conclusion is correct?", options:["Fail to reject H0 because the sample size is small.","All three teaching methods have significantly different mean scores from one another.","The three population means are equal.","Reject H0 because at least one mean knowledge score differs from another."], ans:3 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:14, scenario:"Tukey: Lecture vs Video p=0.323; Lecture vs Sim p<0.001; Video vs Sim p<0.001.", q:"What is the main purpose of performing Tukey's post-hoc test after a significant ANOVA result?", options:["Determine whether the observations are independent.","Identify which specific pairs of group means differ significantly.","Determine whether the dependent variable is normally distributed.","Calculate the variance of each group."], ans:1 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:15, scenario:"", q:"Which pair does NOT show a statistically significant difference in mean knowledge scores?", options:["Lecture and Video.","Lecture and Simulation.","Video and Simulation.","All pairs show significant differences."], ans:0 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:16, scenario:"", q:"Which of the following is the most appropriate interpretation of the post-hoc results?", options:["All three teaching methods differ significantly from one another.","Lecture produces significantly higher scores than simulation.","Simulation produces significantly higher scores than both lecture and video, while lecture and video do not differ significantly.","There is no statistically significant difference between any of the teaching methods."], ans:2 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:17, scenario:"", q:"Four independent groups, Levene's test p = 0.010 indicating unequal group variances. Which approach is most appropriate?", options:["Ordinary one-way ANOVA followed by Tukey's test only.","Paired-samples t-test followed by Pearson correlation.","Repeated-measures ANOVA followed by Tukey's test.","Welch ANOVA, with Games-Howell post-hoc testing if needed."], ans:3 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:18, scenario:"", q:"A researcher measures blood pressure in the same 30 patients before treatment, after four weeks, and after eight weeks. Which test is most appropriate?", options:["Ordinary one-way ANOVA.","Repeated-measures ANOVA.","Independent-samples t-test.","One-sample t-test."], ans:1 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:19, scenario:"", q:"A nursing researcher investigates the effects of teaching method (lecture or simulation) and work shift (day or night) on students' mean knowledge scores. Which test is most appropriate?", options:["One-way ANOVA.","Paired-samples t-test.","Two-way ANOVA.","One-sample t-test."], ans:2 },
+  { topic:"Lecture 8: Statistical Analysis for Comparing Means (Part 2) – ANOVA", num:20, scenario:"", q:"Which of the following correctly matches the research design with the appropriate statistical test?", options:["Two independent groups → Independent-samples t-test.","Three independent groups → Paired-samples t-test.","Two related measurements → Ordinary one-way ANOVA.","Three measurements from the same patients → Independent-samples t-test."], ans:0 },
+
+  // LECTURE 9 (20)
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:1, scenario:"", q:"Which statement correctly describes the normality assumption of nonparametric methods?", options:["All nonparametric tests require normally distributed data.","Most nonparametric tests do not require a normal distribution.","Nonparametric tests require a normal distribution and equal variances.","Nonparametric tests can only be used with normally distributed continuous data."], ans:1 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:2, scenario:"", q:"Nonparametric methods are commonly used for which types of data?", options:["Normally distributed continuous data only.","Interval data only.","Ratio data with equal variances only.","Ordinal data, ranked data, and categorical counts."], ans:3 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:3, scenario:"", q:"Which of the following statements regarding independence is correct?", options:["Independent-group designs require independent observations in both parametric and nonparametric methods.","Independence is required only for parametric methods.","Independence is required only for nonparametric methods.","Nonparametric methods always require related observations."], ans:0 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:4, scenario:"", q:"Which statement is correct regarding the assumption of equal variances?", options:["All parametric and nonparametric tests require equal variances.","Nonparametric tests always require equal variances.","Equal variances are required for some parametric tests but are not a universal requirement for nonparametric tests.","Parametric tests never require equal variances."], ans:2 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:5, scenario:"", q:"Which of the following statements about nonparametric methods is FALSE?", options:["They can be used for ranked outcomes.","The choice of test depends on the research design.","Appropriate paired tests should be used for related observations.","Nonparametric tests have no statistical assumptions."], ans:3 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:6, scenario:"", q:"Before selecting a nonparametric statistical test, the researcher should primarily consider:", options:["The sample size only.","The outcome type, number of groups or measurements, and whether observations are independent or related.","The p-value before conducting the test.","The population mean only."], ans:1 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:7, scenario:"", q:"A researcher compares patient satisfaction ratings (poor, fair, good, and excellent) between two independent clinics. Which nonparametric test is most appropriate?", options:["Wilcoxon signed-rank test.","Friedman test.","Mann-Whitney U test.","Kruskal-Wallis H test."], ans:2 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:8, scenario:"", q:"A nurse records pain scores for the same patients before and after a therapeutic intervention. The paired differences do not meet the normality assumption. Which test is most appropriate?", options:["Wilcoxon signed-rank test.","Mann-Whitney U test.","Kruskal-Wallis H test.","Chi-square test."], ans:0 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:9, scenario:"", q:"A researcher compares ranked teamwork scores among nurses working in four independent hospital wards. Which nonparametric test should be used?", options:["Friedman test.","Wilcoxon signed-rank test.","Mann-Whitney U test.","Kruskal-Wallis H test."], ans:3 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:10, scenario:"", q:"A researcher evaluates confidence ratings among the same nursing students at baseline, after four weeks, and after eight weeks. Which nonparametric test is most appropriate?", options:["Kruskal-Wallis H test.","Friedman test.","Mann-Whitney U test.","Wilcoxon signed-rank test."], ans:1 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:11, scenario:"", q:"A study investigates whether nurses' stress rankings are associated with their sleep-quality rankings. Which statistical test is most appropriate?", options:["Spearman rank correlation.","Friedman test.","Mann-Whitney U test.","McNemar test."], ans:0 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:12, scenario:"", q:"Which of the following is the nonparametric counterpart of ordinary one-way ANOVA?", options:["Wilcoxon signed-rank test.","Mann-Whitney U test.","Kruskal-Wallis H test.","Friedman test."], ans:2 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:13, scenario:"", q:"A researcher compares the length of hospital stay between two independent groups. The data are strongly skewed with several outliers. Which test is most appropriate for a rank-based comparison?", options:["Independent-samples t-test.","Paired-samples t-test.","Friedman test.","Mann-Whitney U test."], ans:3 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:14, scenario:"Training vs Correct hand-hygiene (Yes: 36/45; No: 21/35; Total=80).", q:"What are the measurement levels of the two variables in this study?", options:["Both variables are continuous.","Both variables are nominal.","One variable is ordinal, and the other is continuous.","Both variables are ratio-level variables."], ans:1 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:15, scenario:"", q:"What percentage of nurses who received training performed the correct technique?", options:["80%.","60%.","45%.","71.25%."], ans:0 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:16, scenario:"", q:"Assuming independent observations and adequate expected cell frequencies, which test is most appropriate?", options:["Spearman rank correlation.","Wilcoxon signed-rank test.","Chi-square test of independence.","Friedman test."], ans:2 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:17, scenario:"", q:"A researcher investigates two categorical variables using a small 2×2 table with very small expected cell frequencies. Which test is most appropriate?", options:["Pearson correlation.","Fisher's exact test.","Mann-Whitney U test.","Kruskal-Wallis H test."], ans:1 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:18, scenario:"", q:"The same 25 nurses are assessed for correct medication administration (Yes/No) before and after a training program. Which test is most appropriate?", options:["Chi-square test of independence.","Mann-Whitney U test.","Wilcoxon signed-rank test.","McNemar test."], ans:3 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:19, scenario:"", q:"Which of the following correctly matches a parametric test with its nonparametric counterpart?", options:["Paired t-test → Mann-Whitney U test.","Independent t-test → Friedman test.","Pearson correlation → Spearman rank correlation.","Repeated-measures ANOVA → Kruskal-Wallis H test."], ans:2 },
+  { topic:"Lecture 9: Nonparametric Methods and Contingency Tables", num:20, scenario:"", q:"Which of the following correctly matches the study design with the appropriate nonparametric test?", options:["Three or more related measurements → Friedman test.","Two independent groups → Wilcoxon signed-rank test.","Two related measurements → Mann-Whitney U test.","Three or more independent groups → McNemar test."], ans:0 },
+
+  // LECTURE 10 (20)
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:1, scenario:"", q:"The Pearson Chi-square test of independence is used to determine whether:", options:["There is a difference between two population means.","There is a linear relationship between two continuous variables.","There is an association between two categorical variables.","There is a difference between two related numerical measurements."], ans:2 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:2, scenario:"", q:"Which of the following represents the three main assumptions of Pearson Chi-square?", options:["Categorical variables, independent observations, and adequate expected cell frequencies.","Continuous variables, normal distribution, and equal variances.","Ordinal variables, paired observations, and equal means.","Numerical variables, dependent observations, and a large standard deviation."], ans:0 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:3, scenario:"", q:"Expected frequencies in a Chi-square test represent:", options:["The actual frequencies recorded during data collection.","The frequencies anticipated if there were no association between the two variables.","The percentages of participants in each group.","The total number of missing observations."], ans:1 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:4, scenario:"", q:"Which of the following best describes observed frequencies?", options:["The frequencies calculated under the null hypothesis.","The predicted population means.","The expected percentages generated by statistical software.","The actual counts recorded in the contingency table."], ans:3 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:5, scenario:"Discharge education vs Follow-up: Documented (40 yes, 10 no); Not documented (25 yes, 25 no); Total=100.", q:"What are the measurement levels of the two variables in this study?", options:["Both variables are nominal.","Both variables are continuous.","One variable is nominal, and the other is ratio.","Both variables are ordinal."], ans:0 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:6, scenario:"", q:"The contingency table presented above is classified as:", options:["A 3×3 contingency table.","A 2×3 contingency table.","A 2×2 contingency table.","A 3×2 contingency table."], ans:2 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:7, scenario:"", q:"What does the observed frequency of 40 represent?", options:["All patients who received documented discharge education.","All patients who attended follow-up appointments.","Patients without documented education who attended follow-up.","Patients with documented education who attended follow-up."], ans:3 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:8, scenario:"", q:"What percentage of patients with documented discharge education attended follow-up appointments?", options:["40%.","80%.","65%.","50%."], ans:1 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:9, scenario:"", q:"Which statement correctly represents the null hypothesis (H0)?", options:["There is no association between discharge education documentation and follow-up attendance.","There is a significant association between discharge education documentation and follow-up attendance.","Patients with documented education attend follow-up more frequently.","The mean follow-up attendance is different between groups."], ans:0 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:10, scenario:"SPSS: Pearson Chi-square = 9.89, df = 1, p = 0.002.", q:"Based on the SPSS output, what is the correct decision at α = 0.05?", options:["Fail to reject H0 because the Chi-square value is greater than 0.05.","Accept H0 because there are 100 valid cases.","Reject H0 because p = 0.002 is less than 0.05.","Fail to reject H0 because df = 1."], ans:2 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:11, scenario:"", q:"Which of the following represents the most appropriate interpretation?", options:["Discharge education definitely causes patients to attend follow-up appointments.","Follow-up attendance is significantly associated with discharge education documentation, with higher attendance in the documented group.","There is no statistically significant association between the variables.","All patients with documented education attended follow-up appointments."], ans:1 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:12, scenario:"", q:"When checking the expected-frequency assumption of Pearson Chi-square, the researcher should primarily examine:", options:["Whether all observed frequencies are equal.","Whether the groups have equal means.","Whether the continuous variables are normally distributed.","The SPSS footnote showing how many cells have expected counts below 5."], ans:3 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:13, scenario:"", q:"A study forms a 2×2 contingency table with independent observations and very small expected frequencies. Which test is most appropriate?", options:["McNemar's test.","Paired-samples t-test.","Fisher's exact test.","Pearson correlation."], ans:2 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:14, scenario:"", q:"The same patients report their willingness to receive vaccination (Yes/No) before and after a counselling session. Which test is most appropriate?", options:["McNemar's test.","Pearson Chi-square test of independence.","Independent-samples t-test.","Kruskal-Wallis H test."], ans:0 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:15, scenario:"", q:"A researcher examines smoking status (smoker/non-smoker) and asthma diagnosis (Yes/No) among independent patients. All expected frequencies are adequate. Which test is most appropriate?", options:["Wilcoxon signed-rank test.","Spearman rank correlation.","McNemar's test.","Pearson Chi-square test."], ans:3 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:16, scenario:"Clinic A & B vs High/Moderate/Low adherence (p = 0.471).", q:"What is the dimension of the above contingency table?", options:["3×4","2×3","3×3","2×2"], ans:1 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:17, scenario:"Clinic B: High=18, Moderate=19, Low=13, Total=50.", q:"What percentage of patients attending Clinic B have low medication adherence?", options:["26%.","13%.","23%.","50%."], ans:0 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:18, scenario:"", q:"Based on the reported p-value (0.471), which conclusion is correct at α = 0.05?", options:["Reject H0 because there is a significant association between clinic and medication adherence.","Clinic A causes patients to have better medication adherence.","Fail to reject H0 because there is insufficient evidence of an association between clinic and adherence category.","Accept H0 and conclude that the adherence distributions are exactly identical."], ans:2 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:19, scenario:"", q:"A researcher wants to determine whether the distribution of blood groups in a sample matches a specified population distribution. Which Chi-square test should be used?", options:["Chi-square test of independence.","Chi-square goodness-of-fit test.","McNemar's test.","Paired Chi-square correlation test."], ans:1 },
+  { topic:"Lecture 10: Contingency Tables – Chi-Square Test", num:20, scenario:"", q:"Which of the following is an inappropriate practice when performing a Chi-square test?", options:["Checking whether observations are independent.","Reporting relevant counts and percentages alongside the p-value.","Checking expected frequencies before interpreting the results.","Combining clinically different categories simply to obtain a statistically significant result."], ans:3 },
+
+  // LECTURE 11 (20)
+  { topic:"Lecture 11: Correlations", num:1, scenario:"", q:"Correlation analysis is primarily used to determine:", options:["Whether two population means are significantly different.","Whether two categorical variables have equal frequencies.","The strength and direction of an association between two variables.","Whether one variable directly causes changes in another variable."], ans:2 },
+  { topic:"Lecture 11: Correlations", num:2, scenario:"", q:"Which of the following situations is most appropriate for using Pearson's correlation coefficient?", options:["Two quantitative variables with an approximately linear relationship and no influential outliers.","Two ordinal variables with a consistently curved relationship.","Two nominal variables with independent observations.","Two quantitative variables with a clear U-shaped relationship."], ans:0 },
+  { topic:"Lecture 11: Correlations", num:3, scenario:"", q:"Which of the following is NOT an appropriate consideration before using Pearson's correlation?", options:["The two variables should be quantitative.","The relationship should be approximately linear.","Observations should be independent, and outliers should be inspected.","Both variables must be nominal categorical variables."], ans:3 },
+  { topic:"Lecture 11: Correlations", num:4, scenario:"", q:"A Pearson correlation coefficient of r = -1 indicates:", options:["No linear association.","A perfect negative linear association.","A weak negative linear association.","A perfect positive linear association."], ans:1 },
+  { topic:"Lecture 11: Correlations", num:5, scenario:SVG_GRAPHS_5_8, q:"Which scatterplot represents a strong positive linear association?", options:["Graph A.","Graph B.","Graph C.","Graph D."], ans:2 },
+  { topic:"Lecture 11: Correlations", num:6, scenario:SVG_GRAPHS_5_8, q:"Which scatterplot shows that as X increases, Y tends to decrease in an approximately linear pattern?", options:["Graph D.","Graph B.","Graph A.","Graph C."], ans:1 },
+  { topic:"Lecture 11: Correlations", num:7, scenario:SVG_GRAPHS_5_8, q:"Which scatterplot demonstrates a non-monotonic, U-shaped relationship that cannot be adequately summarized by Pearson or Spearman correlation alone?", options:["Graph A.","Graph B.","Graph C.","Graph D."], ans:0 },
+  { topic:"Lecture 11: Correlations", num:8, scenario:SVG_GRAPHS_5_8, q:"Which scatterplot demonstrates no clear association between the two variables?", options:["Graph B.","Graph A.","Graph C.","Graph D."], ans:3 },
+  { topic:"Lecture 11: Correlations", num:9, scenario:"", q:"According to the correlation-strength classification provided in the lecture, a correlation coefficient of r = -0.25 indicates:", options:["A strong negative correlation.","An intermediate negative correlation.","A weak positive correlation.","A perfect negative correlation."], ans:1 },
+  { topic:"Lecture 11: Correlations", num:10, scenario:"", q:"A researcher obtains a Pearson correlation coefficient of r = +0.20. How should this relationship be classified?", options:["Strong positive correlation.","Intermediate positive correlation.","Weak negative correlation.","Weak positive correlation."], ans:3 },
+  { topic:"Lecture 11: Correlations", num:11, scenario:"", q:"Which of the following correlation coefficients represents the strongest association?", options:["r = +0.50","r = +0.76","r = -0.88","r = -0.30"], ans:2 },
+  { topic:"Lecture 11: Correlations", num:12, scenario:SVG_GRAPH_12, q:"The scatterplot shows a consistently decreasing, curved relationship between two variables. Which correlation method is most appropriate?", options:["Spearman rank correlation.","Pearson Chi-square test.","Independent-samples t-test.","One-way ANOVA."], ans:0 },
+  { topic:"Lecture 11: Correlations", num:13, scenario:"", q:"A researcher investigates the association between patient satisfaction ratings (1-5) and nurse communication ratings (1-5). Which correlation test is most appropriate?", options:["Pearson correlation.","Pearson Chi-square test.","Paired-samples t-test.","Spearman rank correlation."], ans:3 },
+  { topic:"Lecture 11: Correlations", num:14, scenario:"", q:"A Pearson correlation coefficient of r = 0 means that:", options:["There is no relationship of any kind between the variables.","There is no linear association between the variables, although a nonlinear relationship may exist.","The variables have a perfect negative relationship.","The variables have a statistically significant association."], ans:1 },
+  { topic:"Lecture 11: Correlations", num:15, scenario:"Sleep duration vs fatigue: r = -0.914, Sig. (2-tailed) = 0.000, N = 34.", q:"What are the strength and direction of the reported correlation?", options:["Strong positive correlation.","Intermediate negative correlation.","Strong negative correlation.","Perfect negative correlation."], ans:2 },
+  { topic:"Lecture 11: Correlations", num:16, scenario:"", q:"How should the significance value of 0.000 from SPSS be reported?", options:["p < 0.001","p = 0","p > 0.05","p = 1"], ans:0 },
+  { topic:"Lecture 11: Correlations", num:17, scenario:"", q:"Which of the following is the most appropriate interpretation of the results?", options:["Increasing sleep duration causes fatigue scores to decrease in all patients.","Patients with longer sleep duration tend to have greater fatigue.","There is no statistically significant association between sleep duration and fatigue.","Longer sleep duration is significantly associated with lower fatigue scores, but correlation alone does not establish causation."], ans:3 },
+  { topic:"Lecture 11: Correlations", num:18, scenario:"", q:"In the above SPSS correlation output, what does N = 34 represent?", options:["The correlation coefficient.","The number of paired observations included in the analysis.","The degrees of freedom.","The percentage of patients with fatigue."], ans:1 },
+  { topic:"Lecture 11: Correlations", num:19, scenario:"", q:"The Spearman correlation coefficient is ρ = +0.832 with p < 0.001. Which statement is correct?", options:["There is a weak positive monotonic association.","There is a strong negative monotonic association.","There is a statistically significant, strong positive monotonic association.","There is no statistically significant association."], ans:2 },
+  { topic:"Lecture 11: Correlations", num:20, scenario:"", q:"A study reports a Pearson correlation coefficient of r = +0.14 with a p-value of 0.01 at α = 0.05. Which interpretation is correct?", options:["There is a weak positive correlation that is statistically significant.","There is a strong positive correlation because p < 0.05.","There is no statistically significant correlation because r is close to zero.","There is a strong negative correlation that is statistically significant."], ans:0 }
+];
+
+const LETTERS = ["A", "B", "C", "D"];
+let activeQuestions = [...ALL_QUESTIONS];
+let currentTopic = "ALL";
+let selectedTopicInModal = "ALL";
+let testMode = "exam";
+let currentIndex = 0;
+let userAnswers = {};
+let flagged = new Set();
+let eliminated = {};
+let notes = {};
+let timerSeconds = activeQuestions.length * 75;
+let timerInterval = null;
+let allContentFilter = "all";
+let mcqFontSize = 16.5;
+
+function init() {
+  try {
+    const savedTheme = localStorage.getItem("bio_theme");
+    if (savedTheme) setTheme(savedTheme);
+    const savedSize = parseFloat(localStorage.getItem("bio_text_size"));
+    if (savedSize) {
+      mcqFontSize = savedSize;
+      document.documentElement.style.setProperty("--mcq-font-size", mcqFontSize + "px");
+    }
+  } catch (e) {}
+  buildTopicCards();
+  renderAll();
+  startTimer();
+  document.addEventListener("keydown", handleKeys);
+}
+
+function changeTextSize(delta) {
+  if (delta === 0) mcqFontSize = 16.5;
+  else mcqFontSize = Math.min(24, Math.max(13, mcqFontSize + delta * 1.5));
+  document.documentElement.style.setProperty("--mcq-font-size", mcqFontSize + "px");
+  try { localStorage.setItem("bio_text_size", String(mcqFontSize)); } catch (e) {}
+}
+
+function setTheme(theme) {
+  document.body.classList.remove("theme-blue", "theme-purple", "theme-slate");
+  if (theme !== "green") document.body.classList.add("theme-" + theme);
+  try { localStorage.setItem("bio_theme", theme); } catch (e) {}
+}
+
+function toggleSidebar() {
+  document.getElementById("sidebarPanel").classList.toggle("hidden");
+}
+
+function buildTopicCards() {
+  const map = new Map();
+  ALL_QUESTIONS.forEach(q => map.set(q.topic, (map.get(q.topic) || 0) + 1));
+  let html = `<div class="topic-card ${selectedTopicInModal==='ALL'?'selected':''}" onclick="selectTopicCard(this,'ALL')"><h4>All Lectures (Full Exam)</h4><span>${ALL_QUESTIONS.length} Questions</span></div>`;
+  html += `<div class="topic-card ${selectedTopicInModal==='BLUEPRINT'?'selected':''}" onclick="selectTopicCard(this,'BLUEPRINT')" style="border-color:var(--theme-main);"><h4>⭐ Exam Blueprint Mock</h4><span>80 Questions (L1/L2: 5 each, Rest: 10 each)</span></div>`;
+  map.forEach((cnt, name) => {
+    html += `<div class="topic-card ${selectedTopicInModal===name?'selected':''}" onclick="selectTopicCard(this,'${name.replace(/'/g,"\\'")}')"><h4>${name}</h4><span>${cnt} Questions</span></div>`;
+  });
+  document.getElementById("topicCardList").innerHTML = html;
+}
+
+function selectTopicCard(el, topic) {
+  selectedTopicInModal = topic;
+  document.querySelectorAll(".topic-card").forEach(c => c.classList.remove("selected"));
+  el.classList.add("selected");
+}
+
+function startSelectedTopic() {
+  testMode = document.querySelector('input[name="testMode"]:checked').value;
+  const shuffle = document.getElementById("shuffleCheck").checked;
+  currentTopic = selectedTopicInModal;
+  if (currentTopic === "ALL") {
+    activeQuestions = [...ALL_QUESTIONS];
+  } else if (currentTopic === "BLUEPRINT") {
+    activeQuestions = [];
+    const byTopic = new Map();
+    ALL_QUESTIONS.forEach(q => {
+      if (!byTopic.has(q.topic)) byTopic.set(q.topic, []);
+      byTopic.get(q.topic).push(q);
+    });
+    byTopic.forEach((qs, topic) => {
+      const limit = (topic.startsWith("Lecture 1:") || topic.startsWith("Lecture 2:")) ? 5 : 10;
+      const pool = [...qs];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      activeQuestions.push(...pool.slice(0, limit));
+    });
+  } else {
+    activeQuestions = ALL_QUESTIONS.filter(q => q.topic === currentTopic);
+  }
+  if (shuffle && currentTopic !== "BLUEPRINT") {
+    for (let i = activeQuestions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [activeQuestions[i], activeQuestions[j]] = [activeQuestions[j], activeQuestions[i]];
+    }
+  }
+  currentIndex = 0;
+  userAnswers = {};
+  flagged.clear();
+  eliminated = {};
+  timerSeconds = activeQuestions.length * 75;
+  document.getElementById("secLabel").textContent = currentTopic === "ALL" ? "Section: All Topics" : (currentTopic === "BLUEPRINT" ? "Section: Exam Blueprint (80 Qs)" : "Section: " + currentTopic.split(":")[0]);
+  document.getElementById("modeBadge").textContent = `Mode: ${testMode === "study" ? "Study Mode (Instant Rationales)" : "Exam Mode"} | Candidate: Student`;
+  closeModal("topicModal");
+  renderAll();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    if (timerSeconds > 0) {
+      timerSeconds--;
+      updateTimerDisplay();
+    } else {
+      clearInterval(timerInterval);
+      finishExam();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const h = Math.floor(timerSeconds / 3600);
+  const m = Math.floor((timerSeconds % 3600) / 60);
+  const s = timerSeconds % 60;
+  document.getElementById("timerDisplay").textContent = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+
+function renderAll() {
+  renderSidebarGrid();
+  renderQuestion();
+  updateProgress();
+}
+
+function renderSidebarGrid() {
+  const filter = document.querySelector('input[name="sideFilter"]:checked')?.value || "all";
+  const att = Object.keys(userAnswers).length;
+  document.getElementById("sideAll").textContent = activeQuestions.length;
+  document.getElementById("sideAtt").textContent = att;
+  document.getElementById("sideUnatt").textContent = activeQuestions.length - att;
+  document.getElementById("sideFlag").textContent = flagged.size;
+
+  document.getElementById("sidebarGrid").innerHTML = activeQuestions.map((q, idx) => {
+    const isAtt = userAnswers[idx] !== undefined;
+    const isFlag = flagged.has(idx);
+    if (filter === "attempted" && !isAtt) return "";
+    if (filter === "unattempted" && isAtt) return "";
+    if (filter === "flagged" && !isFlag) return "";
+    let cls = "grid-item";
+    if (idx === currentIndex) cls += " current";
+    if (testMode === "review") {
+      if (userAnswers[idx] === q.ans) cls += " review-correct";
+      else if (isAtt) cls += " review-wrong";
+    } else if (isAtt) cls += " attempted";
+    if (isFlag) cls += " flagged";
+    return `<button type="button" class="${cls}" onclick="goTo(${idx})">${idx + 1}</button>`;
+  }).join("");
+}
+
+function getRationale(q) {
+  return q.rationale || `Correct answer is <strong>${LETTERS[q.ans]}</strong>: ${q.options[q.ans]}`;
+}
+
+function renderQuestion() {
+  const q = activeQuestions[currentIndex];
+  document.getElementById("qCounter").textContent = `Question: ${currentIndex + 1} of ${activeQuestions.length}`;
+  document.getElementById("topicBadge").textContent = `${q.topic} — Q${q.num}`;
+  document.getElementById("scenarioContainer").innerHTML = q.scenario ? `<div class="scenario-box">${q.scenario}</div>` : "";
+  document.getElementById("questionText").innerHTML = `${currentIndex + 1}. ${q.q}`;
+
+  const selectedAns = userAnswers[currentIndex];
+  const elimSet = eliminated[currentIndex] || new Set();
+
+  document.getElementById("optionsList").innerHTML = q.options.map((opt, i) => {
+    let cls = "option-row";
+    if (selectedAns === i) cls += " selected";
+    if (elimSet.has(i)) cls += " eliminated";
+    if (testMode === "review" || (testMode === "study" && selectedAns !== undefined)) {
+      if (i === q.ans) cls += " correct-ans";
+      else if (selectedAns === i && i !== q.ans) cls += " wrong-ans";
+    }
+    return `<div class="${cls}" onclick="selectOption(${i})" oncontextmenu="toggleEliminate(event,${i})">
+      <div class="option-letter">${LETTERS[i]}</div>
+      <div class="option-box">${opt}</div>
+    </div>`;
+  }).join("");
+
+  const fb = document.getElementById("feedbackBanner");
+  if (testMode === "review" || (testMode === "study" && selectedAns !== undefined)) {
+    const isRight = selectedAns === q.ans;
+    fb.className = `feedback-banner show ${isRight ? "correct" : "wrong"}`;
+    fb.innerHTML = `${isRight ? "✓ Correct!" : (selectedAns !== undefined ? `✕ Incorrect (You chose ${LETTERS[selectedAns]}).` : "Unattempted.")}
+      <div class="rationale-box"><strong>Rationale:</strong> ${getRationale(q)}</div>`;
+  } else {
+    fb.className = "feedback-banner";
+    fb.innerHTML = "";
+  }
+
+  const flagBtn = document.getElementById("flagBtn");
+  flagBtn.classList.toggle("active", flagged.has(currentIndex));
+  flagBtn.textContent = flagged.has(currentIndex) ? "⚑ Flagged" : "⚑ Flag";
+  document.getElementById("backBtn").disabled = currentIndex === 0;
+  document.getElementById("nextBtn").disabled = currentIndex === activeQuestions.length - 1;
+}
+
+function updateProgress() {
+  const pct = activeQuestions.length ? Math.round((Object.keys(userAnswers).length / activeQuestions.length) * 100) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressLabel").textContent = `Progress ${pct}%`;
+}
+
+function selectOption(i) {
+  if (testMode === "review") return;
+  userAnswers[currentIndex] = i;
+  renderAll();
+}
+function clearCurrentAnswer() {
+  if (testMode === "review") return;
+  delete userAnswers[currentIndex];
+  renderAll();
+}
+function toggleEliminate(e, i) {
+  e.preventDefault();
+  if (!eliminated[currentIndex]) eliminated[currentIndex] = new Set();
+  if (eliminated[currentIndex].has(i)) eliminated[currentIndex].delete(i);
+  else eliminated[currentIndex].add(i);
+  renderQuestion();
+}
+function toggleFlag() {
+  if (flagged.has(currentIndex)) flagged.delete(currentIndex);
+  else flagged.add(currentIndex);
+  renderAll();
+}
+function goTo(idx) {
+  currentIndex = idx;
+  renderAll();
+  document.getElementById("workspaceScroll").scrollTop = 0;
+}
+function prevQuestion() { if (currentIndex > 0) goTo(currentIndex - 1); }
+function nextQuestion() { if (currentIndex < activeQuestions.length - 1) goTo(currentIndex + 1); }
+
+function highlightSelection() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) return;
+  try {
+    const range = sel.getRangeAt(0);
+    const mark = document.createElement("mark");
+    mark.className = "hl";
+    range.surroundContents(mark);
+    sel.removeAllRanges();
+  } catch (e) {}
+}
+
+function openNoteModal() {
+  document.getElementById("noteQNum").textContent = currentIndex + 1;
+  document.getElementById("noteTextarea").value = notes[currentIndex] || "";
+  openModal("noteModal");
+}
+function saveNote() {
+  notes[currentIndex] = document.getElementById("noteTextarea").value;
+  closeModal("noteModal");
+}
+
+function handleKeys(e) {
+  if (document.querySelector(".modal-overlay.open")) return;
+  if (e.key === "ArrowRight") nextQuestion();
+  else if (e.key === "ArrowLeft") prevQuestion();
+  else if (e.key.toLowerCase() === "f") toggleFullscreen();
+  else if (["a","b","c","d"].includes(e.key.toLowerCase())) selectOption(["a","b","c","d"].indexOf(e.key.toLowerCase()));
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+    document.getElementById("fsBtn").textContent = "⛶ Exit Full Screen";
+  } else {
+    document.exitFullscreen();
+    document.getElementById("fsBtn").textContent = "⛶ Full Screen";
+  }
+}
+
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function openTopicModal() { buildTopicCards(); openModal("topicModal"); }
+function openHelpModal() { openModal("helpModal"); }
+
+function openAllContentModal() {
+  renderAllContentList();
+  openModal("allContentModal");
+}
+function setAllContentFilter(type) {
+  allContentFilter = type;
+  renderAllContentList();
+}
+function renderAllContentList() {
+  const container = document.getElementById("allContentBody");
+  const searchVal = (document.getElementById("allContentSearch")?.value || "").trim().toLowerCase();
+  const cards = activeQuestions.map((q, idx) => {
+    const userAns = userAnswers[idx];
+    const isFlag = flagged.has(idx);
+    const isWrong = userAns !== undefined && userAns !== q.ans;
+    if (allContentFilter === "wrong" && !isWrong) return "";
+    if (allContentFilter === "flagged" && !isFlag) return "";
+    const rat = getRationale(q);
+    if (searchVal && !`${q.topic} ${q.q} ${q.options.join(" ")} ${rat}`.toLowerCase().includes(searchVal)) return "";
+    const optsHtml = q.options.map((opt, i) => {
+      let bg = "#f8fafc", border = "#cbd5e1", color = "#1e293b";
+      if (i === q.ans) { bg = "#dcfce7"; border = "#16a34a"; color = "#14532d"; }
+      else if (i === userAns && i !== q.ans) { bg = "#fee2e2"; border = "#dc2626"; color = "#7f1d1d"; }
+      return `<div style="padding:6px 10px;margin:4px 0;border:1px solid ${border};background:${bg};color:${color};border-radius:4px;font-size:13.5px;"><strong>${LETTERS[i]}.</strong> ${opt} ${i===q.ans?"✓":(i===userAns?"✕":"")}</div>`;
+    }).join("");
+    return `<article style="border:1px solid #cbd5e1;border-radius:6px;padding:14px;margin-bottom:12px;background:#fff;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+        <span style="font-size:11.5px;font-weight:700;color:var(--theme-dark);background:var(--theme-soft);padding:2px 8px;border-radius:10px;">${q.topic} — Q${idx+1}</span>
+        ${isFlag?`<span style="font-size:11px;font-weight:700;color:#92400e;background:#fef3c7;padding:2px 8px;border-radius:10px;">⚑ Flagged</span>`:""}
+      </div>
+      ${q.scenario?`<div style="background:#f8fafc;border-left:3px solid var(--theme-main);padding:8px 10px;margin-bottom:8px;font-size:13px;">${q.scenario}</div>`:""}
+      <div style="font-weight:600;margin-bottom:6px;">${idx+1}. ${q.q}</div>
+      ${optsHtml}
+      <div style="margin-top:8px;padding:8px 10px;background:#eff6ff;border-left:4px solid #2563eb;border-radius:0 4px 4px 0;font-size:13.5px;color:#1e3a8a;"><strong>Rationale:</strong> ${rat}</div>
+    </article>`;
+  }).filter(Boolean).join("");
+  container.innerHTML = cards || `<p style="text-align:center;color:#64748b;padding:20px;">No matching questions found.</p>`;
+}
+
+function finishExam() {
+  let correct = 0, wrong = 0, skipped = 0;
+  const stats = {};
+  activeQuestions.forEach((q, idx) => {
+    if (!stats[q.topic]) stats[q.topic] = { total: 0, correct: 0 };
+    stats[q.topic].total++;
+    if (userAnswers[idx] === undefined) skipped++;
+    else if (userAnswers[idx] === q.ans) { correct++; stats[q.topic].correct++; }
+    else wrong++;
+  });
+  const total = activeQuestions.length || 1;
+  const pct = Number(((correct / total) * 100).toFixed(1));
+  const attempted = correct + wrong;
+  const accuracy = attempted ? ((correct / attempted) * 100).toFixed(1) : "0.0";
+  const pass = pct >= 60;
+  const grade = pct >= 90 ? "Excellent" : pct >= 80 ? "Very Good" : pct >= 60 ? "Pass" : "Needs Review";
+  const circ = 2 * Math.PI * 44;
+  const offset = circ - (pct / 100) * circ;
+
+  const topicEntries = Object.entries(stats).map(([name, st]) => ({ name, ...st, p: Math.round((st.correct / st.total) * 100) }));
+  const strongest = [...topicEntries].sort((a,b) => b.p - a.p)[0];
+  const weakest = [...topicEntries].sort((a,b) => a.p - b.p)[0];
+
+  const rows = topicEntries.map(t => {
+    const col = t.p >= 80 ? "#16a34a" : t.p >= 60 ? "#2563eb" : "#dc2626";
+    return `<tr>
+      <td style="text-align:left;font-weight:600;">${t.name}</td>
+      <td>${t.correct}/${t.total}</td>
+      <td><div style="background:#e2e8f0;height:8px;border-radius:4px;min-width:90px;overflow:hidden;"><div style="width:${t.p}%;background:${col};height:100%;"></div></div></td>
+      <td><span style="background:${col};color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;">${t.p}%</span></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("resultsBody").innerHTML = `
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:18px;margin-bottom:16px;">
+      <svg width="110" height="110" viewBox="0 0 110 110">
+        <circle cx="55" cy="55" r="44" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+        <circle cx="55" cy="55" r="44" fill="none" stroke="${pass?'#16a34a':'#dc2626'}" stroke-width="10" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round" transform="rotate(-90 55 55)"/>
+        <text x="55" y="60" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">${pct}%</text>
+      </svg>
+      <div>
+        <div style="display:inline-block;padding:4px 12px;border-radius:12px;font-weight:700;font-size:13px;background:${pass?'#dcfce7':'#fee2e2'};color:${pass?'#166534':'#991b1b'};margin-bottom:6px;">${pass?'PASS':'NEEDS REVIEW'} — ${grade}</div>
+        <div style="font-size:14px;color:#334155;">Score: <strong>${correct} / ${total}</strong> &nbsp;|&nbsp; Accuracy: <strong>${accuracy}%</strong></div>
+        <div style="font-size:12.5px;color:#475569;margin-top:4px;">Strongest: <strong>${strongest?.name.split(':')[0] || '-'} (${strongest?.p || 0}%)</strong> &nbsp;•&nbsp; Focus Area: <strong>${weakest?.name.split(':')[0] || '-'} (${weakest?.p || 0}%)</strong></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px;text-align:center;">
+      <div style="padding:10px;background:#f1f5f9;border-radius:6px;"><div style="font-size:20px;font-weight:800;">${total}</div><div style="font-size:12px;color:#475569;">Total</div></div>
+      <div style="padding:10px;background:#dcfce7;border-radius:6px;"><div style="font-size:20px;font-weight:800;color:#166534;">${correct}</div><div style="font-size:12px;color:#166534;">Correct</div></div>
+      <div style="padding:10px;background:#fee2e2;border-radius:6px;"><div style="font-size:20px;font-weight:800;color:#991b1b;">${wrong}</div><div style="font-size:12px;color:#991b1b;">Wrong</div></div>
+      <div style="padding:10px;background:#fef3c7;border-radius:6px;"><div style="font-size:20px;font-weight:800;color:#92400e;">${skipped}</div><div style="font-size:12px;color:#92400e;">Unattempted</div></div>
+    </div>
+    <table class="data-table" style="width:100%;">
+      <tr><th style="text-align:left;">Lecture / Topic</th><th>Score</th><th>Progress</th><th>%</th></tr>
+      ${rows}
+    </table>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button type="button" class="nav-btn" onclick="enterReviewMode()">Review All Answers</button>
+      <button type="button" class="btn-top" onclick="closeModal('resultsModal');setAllContentFilter('wrong');openAllContentModal();">Review Wrong Only</button>
+      <button type="button" class="btn-top" onclick="closeModal('resultsModal');setAllContentFilter('flagged');openAllContentModal();">Review Flagged</button>
+      <button type="button" class="btn-top" onclick="window.print()">🖨 Print Report</button>
+      <button type="button" class="btn-top" onclick="closeModal('resultsModal');openTopicModal();">New Test</button>
+    </div>
+  `;
+  openModal("resultsModal");
+}
+
+function enterReviewMode() {
+  testMode = "review";
+  document.getElementById("modeBadge").textContent = "Mode: Review Mode (Showing Correct Answers & Rationales)";
+  closeModal("resultsModal");
+  renderAll();
+}
+
+// Calculator
+function toggleCalculator() { document.getElementById("calcPopup").classList.toggle("open"); }
+let calcExpr = "";
+function calcInput(v) { calcExpr += v; document.getElementById("calcScreen").value = calcExpr; }
+function calcClear() { calcExpr = ""; document.getElementById("calcScreen").value = "0"; }
+function calcSqrt() { try { calcExpr = String(Number(Math.sqrt(eval(calcExpr || "0")).toFixed(6))); document.getElementById("calcScreen").value = calcExpr; } catch { document.getElementById("calcScreen").value = "Error"; } }
+function calcEval() { try { calcExpr = String(Number(eval(calcExpr).toFixed(6))); document.getElementById("calcScreen").value = calcExpr; } catch { document.getElementById("calcScreen").value = "Error"; } }
+
+init();
+</script>
+</body>
+</html>
